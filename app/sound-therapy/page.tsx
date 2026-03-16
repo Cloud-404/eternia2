@@ -76,31 +76,33 @@ export default function SoundTherapyPage() {
 
       <main className="container mx-auto px-4 py-8">
         {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-2">
+        <div className="mb-8 bg-white border-neo neo-shadow p-6 inline-block">
+          <h1 className="text-3xl md:text-4xl font-black uppercase text-foreground mb-2">
             Self Help Tools
           </h1>
-          <p className="text-muted-foreground">
+          <p className="text-foreground font-bold border-t-2 border-black pt-2">
             Guided meditations, calming sounds, and exercises for your wellbeing
           </p>
         </div>
 
         {/* Featured Playlists */}
         <section className="mb-10">
-          <h2 className="text-xl font-semibold text-foreground mb-4">Featured Playlists</h2>
+          <h2 className="text-xl font-black uppercase text-foreground mb-4 bg-white inline-block border-neo px-3 py-1 neo-shadow-sm">
+            Featured Playlists
+          </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {featuredPlaylists.map((playlist) => (
               <Card
                 key={playlist.title}
-                className={`border-border/50 bg-gradient-to-br ${playlist.gradient} hover:shadow-lg transition-all duration-300 cursor-pointer hover:-translate-y-1`}
+                className="border-neo bg-white hover:neo-shadow-sm transition-all duration-300 cursor-pointer hover:-translate-y-1 rounded-none neo-shadow"
               >
                 <CardContent className="p-6">
-                  <div className="w-12 h-12 rounded-full bg-card flex items-center justify-center mb-4">
-                    <Headphones className="w-6 h-6 text-primary" />
+                  <div className="w-12 h-12 border-neo bg-primary flex items-center justify-center mb-4 neo-shadow-sm">
+                    <Headphones className="w-6 h-6 text-white" />
                   </div>
-                  <h3 className="font-semibold text-foreground mb-1">{playlist.title}</h3>
-                  <p className="text-sm text-muted-foreground mb-3">{playlist.description}</p>
-                  <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                  <h3 className="font-black uppercase text-foreground mb-1">{playlist.title}</h3>
+                  <p className="text-sm font-bold text-foreground mb-3">{playlist.description}</p>
+                  <div className="flex items-center gap-3 text-xs font-black uppercase text-foreground border-t-2 border-black pt-2">
                     <span>{playlist.tracks} tracks</span>
                     <span>·</span>
                     <span>{playlist.duration}</span>
@@ -119,10 +121,10 @@ export default function SoundTherapyPage() {
               <Button
                 key={category.id}
                 variant={activeCategory === category.id ? "default" : "outline"}
-                className={`${
+                className={`font-black uppercase border-neo hover:-translate-y-1 hover:neo-shadow-sm transition-all ${
                   activeCategory === category.id
-                    ? "bg-primary text-primary-foreground"
-                    : "border-border hover:bg-secondary/50"
+                    ? "bg-primary text-white neo-shadow-sm"
+                    : "bg-white text-black"
                 }`}
                 onClick={() => setActiveCategory(category.id)}
               >
@@ -135,7 +137,7 @@ export default function SoundTherapyPage() {
 
         {/* Tracks List */}
         <section>
-          <h2 className="text-xl font-semibold text-foreground mb-4">
+          <h2 className="text-xl font-black uppercase text-foreground mb-4 bg-white inline-block border-neo px-3 py-1 neo-shadow-sm">
             {activeCategory === "all" ? "All Sounds" : `${categories.find((c) => c.id === activeCategory)?.label} Sounds`}
           </h2>
           <div className="grid gap-3">
@@ -155,29 +157,29 @@ export default function SoundTherapyPage() {
 
         {/* Quick Tips */}
         <section className="mt-12">
-          <Card className="border-border/50 bg-secondary/20">
-            <CardHeader>
-              <CardTitle className="text-lg flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-primary" />
+          <Card className="border-neo bg-secondary neo-shadow rounded-none">
+            <CardHeader className="border-b-2 border-black pb-4 mb-4">
+              <CardTitle className="text-lg font-black uppercase flex items-center gap-2">
+                <Sparkles className="w-5 h-5 text-black" />
                 Tips for Sound Therapy
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <ul className="grid sm:grid-cols-2 gap-3 text-sm text-muted-foreground">
-                <li className="flex items-start gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-primary mt-2 flex-shrink-0" />
+              <ul className="grid sm:grid-cols-2 gap-3 text-sm font-bold text-foreground">
+                <li className="flex items-start gap-2 bg-white border-neo p-2">
+                  <span className="w-2 h-2 rounded-none bg-black mt-1.5 flex-shrink-0" />
                   Use headphones for the best immersive experience
                 </li>
-                <li className="flex items-start gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-primary mt-2 flex-shrink-0" />
+                <li className="flex items-start gap-2 bg-white border-neo p-2">
+                  <span className="w-2 h-2 rounded-none bg-black mt-1.5 flex-shrink-0" />
                   Find a quiet, comfortable space
                 </li>
-                <li className="flex items-start gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-primary mt-2 flex-shrink-0" />
+                <li className="flex items-start gap-2 bg-white border-neo p-2">
+                  <span className="w-2 h-2 rounded-none bg-black mt-1.5 flex-shrink-0" />
                   Set a consistent time for daily practice
                 </li>
-                <li className="flex items-start gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-primary mt-2 flex-shrink-0" />
+                <li className="flex items-start gap-2 bg-white border-neo p-2">
+                  <span className="w-2 h-2 rounded-none bg-black mt-1.5 flex-shrink-0" />
                   Start with shorter sessions and gradually increase
                 </li>
               </ul>

@@ -11,8 +11,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Heart, Shield, Sparkles, AlertCircle } from "lucide-react";
-import { validateEterniaCode } from "@/lib/auth";
+import { Heart, Shield, Sparkles } from "lucide-react";
 
 export default function EnterCodePage() {
   const router = useRouter();
@@ -20,32 +19,16 @@ export default function EnterCodePage() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const handleSubmit = async () => {
+  const handleSubmit = () => {
     if (!eterniaCode.trim()) return;
 
-    setIsLoading(true);
-    setError(null);
+    // Auth bypassed — accept any code and proceed
+    sessionStorage.setItem(
+      "eternia_institution",
+      JSON.stringify({ id: "demo-institution", name: "Demo University" }),
+    );
 
-    try {
-      const institution = await validateEterniaCode(eterniaCode.trim());
-
-      if (!institution) {
-        setError("Invalid Eternia Code. Please check your code and try again.");
-        return;
-      }
-
-      // Persist the validated institution for the activate step
-      sessionStorage.setItem(
-        "eternia_institution",
-        JSON.stringify(institution),
-      );
-
-      router.push("/scan");
-    } catch {
-      setError("Something went wrong. Please try again.");
-    } finally {
-      setIsLoading(false);
-    }
+    router.push("/scan");
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -106,12 +89,7 @@ export default function EnterCodePage() {
               className="h-12 bg-input/50 border-border focus:border-primary focus:ring-primary"
               disabled={isLoading}
             />
-            {error && (
-              <div className="flex items-center gap-2 text-destructive">
-                <AlertCircle className="w-4 h-4 shrink-0" />
-                <p className="text-xs">{error}</p>
-              </div>
-            )}
+
           </div>
 
           <Button

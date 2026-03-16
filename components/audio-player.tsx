@@ -59,42 +59,39 @@ export function AudioPlayer({ title, artist, duration, category, isActive, onPla
   }
 
   return (
-    <Card className={`border-border/50 transition-all duration-300 ${isActive ? "border-primary/50 shadow-lg" : "hover:border-primary/30"}`}>
+    <Card className={`border-neo rounded-none transition-all duration-300 ${isActive ? "neo-shadow-sm bg-primary text-white" : "bg-white hover:neo-shadow-sm hover:-translate-y-1"}`}>
       <CardContent className="p-4">
         <div className="flex items-center gap-4">
           {/* Play Button */}
           <Button
             size="icon"
             variant="outline"
-            className={`w-12 h-12 rounded-full flex-shrink-0 ${isActive && isPlaying ? "bg-primary text-primary-foreground hover:bg-primary/90" : "border-border"}`}
+            className={`w-12 h-12 rounded-none border-neo transition-all ${isActive && isPlaying ? "bg-white text-black neo-shadow-sm" : "bg-secondary text-black hover:-translate-y-1 hover:neo-shadow-sm"}`}
             onClick={togglePlay}
           >
             {isPlaying && isActive ? (
-              <Pause className="w-5 h-5" />
+              <Pause className="w-5 h-5 fill-black" />
             ) : (
-              <Play className="w-5 h-5 ml-0.5" />
+              <Play className="w-5 h-5 ml-0.5 fill-black" />
             )}
           </Button>
 
           {/* Info */}
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-1">
-              <h3 className="font-medium text-foreground truncate">{title}</h3>
-              <span className={`text-xs px-2 py-0.5 rounded-full ${categoryColors[category] || categoryColors.calm}`}>
+              <h3 className="font-black uppercase truncate text-base">{title}</h3>
+              <span className={`text-[10px] font-black uppercase px-2 py-0.5 border-2 border-current bg-white text-black tracking-tight`}>
                 {category}
               </span>
             </div>
-            <p className="text-sm text-muted-foreground">{artist}</p>
+            <p className="text-xs font-bold uppercase tracking-wide opacity-90">{artist}</p>
             
             {/* Progress Bar */}
             {isActive && (
-              <div className="mt-2">
-                <Slider
-                  value={[progress]}
-                  max={100}
-                  step={1}
-                  className="cursor-pointer"
-                  onValueChange={(value) => setProgress(value[0])}
+              <div className="mt-2 h-2 bg-secondary border-2 border-black w-full relative">
+                <div 
+                  className="absolute left-0 top-0 h-full bg-white transition-all duration-100 ease-linear"
+                  style={{ width: `${progress}%` }}
                 />
               </div>
             )}
@@ -102,27 +99,20 @@ export function AudioPlayer({ title, artist, duration, category, isActive, onPla
 
           {/* Duration & Volume */}
           <div className="flex items-center gap-2 flex-shrink-0">
-            <span className="text-sm text-muted-foreground">{duration}</span>
+            <span className="text-xs font-black uppercase">{duration}</span>
             {isActive && (
-              <div className="hidden sm:flex items-center gap-2">
+              <div className="hidden sm:flex items-center gap-2 opacity-50 cursor-not-allowed">
                 <Button
                   size="icon"
                   variant="ghost"
-                  className="w-8 h-8"
-                  onClick={() => setIsMuted(!isMuted)}
+                  className="w-8 h-8 pointer-events-none"
+                  disabled
                 >
                   {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
                 </Button>
-                <Slider
-                  value={[isMuted ? 0 : volume]}
-                  max={100}
-                  step={1}
-                  className="w-20"
-                  onValueChange={(value) => {
-                    setVolume(value[0])
-                    setIsMuted(value[0] === 0)
-                  }}
-                />
+                <div className="w-20 h-2 bg-secondary border-2 border-black relative">
+                  <div className="absolute inset-y-0 left-0 bg-white" style={{ width: `${isMuted ? 0 : volume}%` }} />
+                </div>
               </div>
             )}
           </div>

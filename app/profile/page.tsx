@@ -16,7 +16,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Skeleton } from "@/components/ui/skeleton";
-import { createClient } from "@/lib/supabase/client";
+
 import {
   User,
   Shield,
@@ -82,72 +82,37 @@ export default function ProfilePage() {
   const [saving, setSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
 
-  // ─── Fetch profile on mount ─────────────────────────────────────────────────
+  // ─── Fetch profile on mount (auth bypassed — mock data) ────────────────────
   const fetchProfile = useCallback(async () => {
-    const supabase = createClient();
     setLoading(true);
     setPageError(null);
 
     try {
-      // 1. Check auth session
-      const {
-        data: { user },
-        error: authError,
-      } = await supabase.auth.getUser();
-
-      if (authError || !user) {
-        router.push("/");
-        return;
-      }
-
-      // 2. Fetch user row + institution name in one query
-      const { data: userRow, error: userError } = await supabase
-        .from("users")
-        .select(
-          "id, username, role, apaar_verified, erp_verified, created_at, institutions(name)",
-        )
-        .eq("id", user.id)
-        .single();
-
-      if (userError || !userRow) {
-        setPageError("Could not load your profile. Please refresh the page.");
-        return;
-      }
-
-      const institutionRaw = Array.isArray(userRow.institutions)
-        ? ((userRow.institutions[0] as { name: string } | undefined) ?? null)
-        : (userRow.institutions as unknown as { name: string } | null);
+      // Auth bypassed: use mock profile
+      await new Promise((resolve) => setTimeout(resolve, 400));
 
       setProfile({
-        id: userRow.id as string,
-        username: userRow.username as string,
-        role: userRow.role as string,
-        apaar_verified: Boolean(userRow.apaar_verified),
-        erp_verified: Boolean(userRow.erp_verified),
-        created_at: userRow.created_at as string,
-        institution_name: institutionRaw?.name ?? null,
+        id: "demo-user-001",
+        username: "demo_user",
+        role: "STUDENT",
+        apaar_verified: false,
+        erp_verified: false,
+        created_at: new Date().toISOString(),
+        institution_name: "Demo University",
       });
 
-      setApaarVerified(Boolean(userRow.apaar_verified));
-
-      // 3. Fetch ECC balance from the materialized view
-      const { data: balanceRow } = await supabase
-        .from("credit_balance")
-        .select("balance, last_transaction_at")
-        .eq("user_id", user.id)
-        .maybeSingle();
+      setApaarVerified(false);
 
       setCreditBalance({
-        balance: (balanceRow?.balance as number) ?? 0,
-        last_transaction_at:
-          (balanceRow?.last_transaction_at as string) ?? null,
+        balance: 250,
+        last_transaction_at: null,
       });
     } catch {
       setPageError("An unexpected error occurred. Please try again.");
     } finally {
       setLoading(false);
     }
-  }, [router]);
+  }, []);
 
   useEffect(() => {
     fetchProfile();
@@ -160,22 +125,10 @@ export default function ProfilePage() {
     setIsVerifyingApaar(true);
 
     try {
-      // Phase 1: Simulated verification.
-      // Phase 2+: POST to institution APAAR / ABC ID validation endpoint.
+      // Auth bypassed: simulate verification locally
       await new Promise((resolve) => setTimeout(resolve, 1500));
-
-      const supabase = createClient();
-      const { error: updateError } = await supabase
-        .from("users")
-        .update({ apaar_verified: true })
-        .eq("id", profile.id);
-
-      if (updateError) {
-        setPageError("Verification failed. Please try again.");
-      } else {
-        setApaarVerified(true);
-        setProfile((prev) => (prev ? { ...prev, apaar_verified: true } : prev));
-      }
+      setApaarVerified(true);
+      setProfile((prev) => (prev ? { ...prev, apaar_verified: true } : prev));
     } catch {
       setPageError("Verification failed. Please try again.");
     } finally {
@@ -216,26 +169,15 @@ export default function ProfilePage() {
     }
   };
 
-  const handleLogout = async () => {
-    const supabase = createClient();
-    await supabase.auth.signOut();
+  const handleLogout = () => {
     router.push("/");
   };
 
-  const handleDeleteAccount = async () => {
+  const handleDeleteAccount = () => {
     const confirmed = window.confirm(
       "Are you sure you want to delete your account? This cannot be undone.",
     );
     if (!confirmed) return;
-
-    // Phase 1: Sign out and redirect.
-    // Phase 2+: Call a server-side API route that:
-    //   1. Hard-deletes user_private (DPDP Act erasure)
-    //   2. Soft-deletes users (is_active = false)
-    //   3. Anonymises credit_transactions (user_id → NULL)
-    //   4. Deletes the Supabase Auth user
-    const supabase = createClient();
-    await supabase.auth.signOut();
     router.push("/");
   };
 
@@ -295,44 +237,44 @@ export default function ProfilePage() {
 
       <main className="container mx-auto px-4 py-8 max-w-3xl">
         {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-2">
+        <div className="mb-8 bg-white border-neo neo-shadow p-6 inline-block">
+          <h1 className="text-3xl md:text-4xl font-black uppercase text-foreground mb-2">
             Profile
           </h1>
-          <p className="text-muted-foreground">
+          <p className="text-foreground font-bold border-t-2 border-black pt-2">
             Manage your account settings and preferences
           </p>
         </div>
 
         {/* Page-level error */}
         {pageError && (
-          <div className="flex items-center gap-2 rounded-lg bg-destructive/10 border border-destructive/20 px-4 py-3 text-destructive mb-6">
-            <AlertCircle className="w-4 h-4 shrink-0" />
-            <p className="text-sm">{pageError}</p>
+          <div className="flex items-center gap-2 bg-red-50 border-neo px-4 py-3 text-red-600 font-bold mb-6">
+            <AlertCircle className="w-5 h-5 shrink-0 text-red-600" />
+            <p className="text-sm font-black uppercase">{pageError}</p>
           </div>
         )}
 
         {/* ── Profile card ── */}
-        <Card className="border-border/50 mb-6">
+        <Card className="border-neo bg-white rounded-none neo-shadow mb-6">
           <CardContent className="p-6">
             <div className="flex flex-col sm:flex-row items-center gap-6">
-              <Avatar className="w-24 h-24 border-4 border-primary/20 shrink-0">
-                <AvatarFallback className="bg-primary/10 text-primary text-2xl font-semibold">
+              <Avatar className="w-24 h-24 border-neo rounded-none shrink-0">
+                <AvatarFallback className="bg-primary text-white text-2xl font-black uppercase rounded-none">
                   {initials}
                 </AvatarFallback>
               </Avatar>
 
-              <div className="text-center sm:text-left space-y-2 flex-1">
-                <h2 className="text-2xl font-semibold text-foreground">
+              <div className="text-center sm:text-left space-y-2 flex-1 border-y-2 border-black py-4 sm:border-y-0 sm:py-0">
+                <h2 className="text-2xl font-black uppercase text-foreground">
                   {profile?.username ?? "—"}
                 </h2>
-                <p className="text-muted-foreground">
+                <p className="text-foreground font-bold uppercase">
                   {profile?.institution_name ?? "Anonymous User"}
                 </p>
-                <div className="flex flex-wrap justify-center sm:justify-start gap-2">
+                <div className="flex flex-wrap justify-center sm:justify-start gap-2 mt-3 pt-3 sm:border-t-2 border-black">
                   <Badge
                     variant="secondary"
-                    className="bg-primary/10 text-primary capitalize"
+                    className="border-neo bg-secondary text-black font-black uppercase rounded-none"
                   >
                     <Shield className="w-3 h-3 mr-1" />
                     {profile?.role?.toLowerCase() ?? "student"}
@@ -340,7 +282,7 @@ export default function ProfilePage() {
                   {memberSince && (
                     <Badge
                       variant="secondary"
-                      className="bg-secondary text-secondary-foreground"
+                      className="border-neo bg-white text-black font-black uppercase rounded-none"
                     >
                       Member since {memberSince}
                     </Badge>
@@ -348,9 +290,9 @@ export default function ProfilePage() {
                   {(apaarVerified || profile?.erp_verified) && (
                     <Badge
                       variant="secondary"
-                      className="bg-green-500/10 text-green-600"
+                      className="border-neo bg-green-500 text-white font-black uppercase rounded-none"
                     >
-                      <CheckCircle className="w-3 h-3 mr-1" />
+                      <CheckCircle className="w-3 h-3 mr-1 text-white" />
                       ID Verified
                     </Badge>
                   )}
@@ -358,12 +300,12 @@ export default function ProfilePage() {
               </div>
 
               <Button
-                variant="ghost"
+                variant="outline"
                 size="sm"
                 onClick={handleLogout}
-                className="text-muted-foreground hover:text-destructive shrink-0"
+                className="border-neo bg-white font-black uppercase text-black hover:bg-red-500 hover:text-white shrink-0 h-10"
               >
-                <LogOut className="w-4 h-4 mr-1" />
+                <LogOut className="w-4 h-4 mr-2" />
                 Logout
               </Button>
             </div>
@@ -371,22 +313,22 @@ export default function ProfilePage() {
         </Card>
 
         {/* ── ECC Balance card ── */}
-        <Card className="border-border/50 mb-6 bg-gradient-to-br from-primary/5 to-secondary/20">
-          <CardContent className="p-6">
+        <Card className="border-neo bg-white rounded-none mb-6 p-1 bg-[linear-gradient(45deg,transparent_25%,rgba(68,68,68,.2)_50%,transparent_75%,transparent_100%)] bg-[length:20px_20px]">
+          <CardContent className="p-6 bg-white border-neo m-1">
             <div className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-                  <Coins className="w-6 h-6 text-primary" />
+                <div className="w-12 h-12 border-neo bg-primary flex items-center justify-center shrink-0">
+                  <Coins className="w-6 h-6 text-white" />
                 </div>
                 <div>
-                  <p className="text-sm font-medium text-muted-foreground">
+                  <p className="text-sm font-black uppercase text-foreground">
                     Eternia Care Credits (ECC)
                   </p>
-                  <p className="text-3xl font-bold text-foreground">
+                  <p className="text-3xl font-black text-foreground">
                     {creditBalance.balance}
                   </p>
                   {creditBalance.last_transaction_at && (
-                    <p className="text-xs text-muted-foreground mt-0.5">
+                    <p className="text-xs font-bold uppercase text-foreground mt-1 border-t-2 border-black pt-1">
                       Last used:{" "}
                       {new Date(
                         creditBalance.last_transaction_at,
@@ -398,7 +340,7 @@ export default function ProfilePage() {
               <Button
                 variant="outline"
                 size="sm"
-                className="border-primary/30 text-primary hover:bg-primary/10 shrink-0"
+                className="border-neo bg-white font-black uppercase text-black hover:-translate-y-1 hover:neo-shadow-sm h-10 shrink-0"
               >
                 Top Up Credits
               </Button>
@@ -407,35 +349,35 @@ export default function ProfilePage() {
         </Card>
 
         {/* ── APAAR / ERP Verification ── */}
-        <Card className="border-border/50 mb-6">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-lg">
-              <User className="w-5 h-5 text-primary" />
+        <Card className="border-neo bg-white rounded-none mb-6">
+          <CardHeader className="border-b-2 border-black pb-4 bg-secondary">
+            <CardTitle className="flex items-center gap-2 text-lg font-black uppercase">
+              <User className="w-5 h-5 text-black" />
               APAAR / ABC ID Verification
             </CardTitle>
-            <CardDescription>
+            <CardDescription className="font-bold text-foreground">
               University &amp; college students: use your APAAR / ABC ID. School
               students: use your institution ERP ID. Stored encrypted — never
               visible to anyone on the platform.
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-4 pt-6">
             <div className="flex flex-col sm:flex-row gap-3">
               <Input
                 placeholder="Enter your APAAR / ERP ID"
                 value={apaarId}
                 onChange={(e) => setApaarId(e.target.value)}
                 disabled={apaarVerified || isVerifyingApaar}
-                className="h-12 bg-input/50 border-border flex-1"
+                className="h-12 bg-white border-neo text-foreground font-bold flex-1 focus-visible:neo-shadow-sm"
               />
               <Button
                 onClick={handleApaarVerification}
                 disabled={!apaarId.trim() || apaarVerified || isVerifyingApaar}
-                className={`h-12 shrink-0 ${
+                className={`h-12 border-neo shrink-0 font-black uppercase ${
                   apaarVerified
-                    ? "bg-green-600 hover:bg-green-600"
-                    : "bg-primary hover:bg-primary/90"
-                } text-white`}
+                    ? "bg-green-500 hover:bg-green-600 text-white"
+                    : "bg-primary text-white hover:bg-primary/90 hover:-translate-y-1 hover:neo-shadow-sm transition-all"
+                }`}
               >
                 {isVerifyingApaar ? (
                   <span className="flex items-center gap-2">
@@ -453,7 +395,7 @@ export default function ProfilePage() {
               </Button>
             </div>
             {apaarVerified && (
-              <div className="flex items-center gap-2 text-sm text-green-600">
+              <div className="flex items-center gap-2 text-sm font-black uppercase text-green-600 bg-green-50 border-neo p-3 inline-flex">
                 <CheckCircle className="w-4 h-4" />
                 Your ID has been successfully verified
               </div>
@@ -462,27 +404,27 @@ export default function ProfilePage() {
         </Card>
 
         {/* ── Emergency Contact ── */}
-        <Card className="border-border/50 mb-6">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-lg">
-              <Phone className="w-5 h-5 text-primary" />
+        <Card className="border-neo bg-white rounded-none mb-6">
+          <CardHeader className="border-b-2 border-black pb-4 bg-secondary">
+            <CardTitle className="flex items-center gap-2 text-lg font-black uppercase">
+              <Phone className="w-5 h-5 text-black" />
               Emergency Contact
             </CardTitle>
-            <CardDescription>
+            <CardDescription className="font-bold text-foreground">
               Add a trusted contact for crisis escalation. This number is
               encrypted (AES-256-GCM) and is only shared with your
               institution&apos;s SPOC under a formal, admin-approved escalation
               protocol.
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-4 pt-6">
             <div className="flex flex-col sm:flex-row gap-3">
               <Input
                 placeholder="Enter phone number (+91 XXXXX XXXXX)"
                 value={emergencyContact}
                 onChange={(e) => setEmergencyContact(e.target.value)}
                 disabled={emergencyContactSaved || isSavingEmergency}
-                className="h-12 bg-input/50 border-border flex-1"
+                className="h-12 bg-white border-neo text-foreground font-bold flex-1 focus-visible:neo-shadow-sm"
               />
               <Button
                 onClick={handleEmergencyContactSave}
@@ -491,11 +433,11 @@ export default function ProfilePage() {
                   emergencyContactSaved ||
                   isSavingEmergency
                 }
-                className={`h-12 shrink-0 ${
+                className={`h-12 shrink-0 border-neo font-black uppercase transition-all ${
                   emergencyContactSaved
-                    ? "bg-green-600 hover:bg-green-600"
-                    : "bg-primary hover:bg-primary/90"
-                } text-white`}
+                    ? "bg-green-500 text-white"
+                    : "bg-primary text-white hover:bg-primary/90 hover:-translate-y-1 hover:neo-shadow-sm"
+                }`}
               >
                 {isSavingEmergency ? (
                   <span className="flex items-center gap-2">
@@ -513,13 +455,13 @@ export default function ProfilePage() {
               </Button>
             </div>
             {emergencyContactSaved && (
-              <div className="flex items-center gap-2 text-sm text-green-600">
+              <div className="flex items-center gap-2 text-sm font-black uppercase text-green-600 bg-green-50 border-neo p-3 inline-flex">
                 <CheckCircle className="w-4 h-4" />
                 Emergency contact encrypted and saved
               </div>
             )}
-            <div className="flex items-start gap-2 text-sm text-muted-foreground bg-secondary/30 p-3 rounded-lg">
-              <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+            <div className="flex items-start gap-3 text-sm font-bold text-foreground bg-white border-neo p-4 rounded-none">
+              <AlertCircle className="w-5 h-5 mt-0.5 shrink-0 text-black" />
               <p>
                 This contact will only be shared under a formal crisis
                 escalation — SPOC request + Admin authorisation required. Your
@@ -530,21 +472,21 @@ export default function ProfilePage() {
         </Card>
 
         {/* ── Privacy & Settings ── */}
-        <Card className="border-border/50 mb-6">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-lg">
-              <Lock className="w-5 h-5 text-primary" />
+        <Card className="border-neo bg-white rounded-none mb-6">
+          <CardHeader className="border-b-2 border-black pb-4 bg-secondary">
+            <CardTitle className="flex items-center gap-2 text-lg font-black uppercase">
+              <Lock className="w-5 h-5 text-black" />
               Privacy &amp; Settings
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-6">
+          <CardContent className="space-y-6 pt-6">
             {/* Notifications */}
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <Bell className="w-5 h-5 text-muted-foreground" />
+            <div className="flex items-center justify-between border-b-2 border-black pb-6">
+              <div className="flex items-center gap-4">
+                <Bell className="w-6 h-6 text-black" />
                 <div>
-                  <p className="font-medium text-foreground">Notifications</p>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="font-black uppercase text-foreground">Notifications</p>
+                  <p className="text-sm font-bold text-foreground">
                     Session reminders and platform updates
                   </p>
                 </div>
@@ -552,16 +494,17 @@ export default function ProfilePage() {
               <Switch
                 checked={notifications}
                 onCheckedChange={setNotifications}
+                className="border-2 border-black data-[state=checked]:bg-primary"
               />
             </div>
 
             {/* Anonymous mode */}
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <Eye className="w-5 h-5 text-muted-foreground" />
+            <div className="flex items-center justify-between border-b-2 border-black pb-6">
+              <div className="flex items-center gap-4">
+                <Eye className="w-6 h-6 text-black" />
                 <div>
-                  <p className="font-medium text-foreground">Anonymous Mode</p>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="font-black uppercase text-foreground">Anonymous Mode</p>
+                  <p className="text-sm font-bold text-foreground">
                     Keep your identity hidden in all peer interactions
                   </p>
                 </div>
@@ -569,53 +512,54 @@ export default function ProfilePage() {
               <Switch
                 checked={anonymousMode}
                 onCheckedChange={setAnonymousMode}
+                className="border-2 border-black data-[state=checked]:bg-primary"
               />
             </div>
 
             {/* Encryption status */}
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <Shield className="w-5 h-5 text-muted-foreground" />
+            <div className="flex items-center justify-between border-b-2 border-black pb-6">
+              <div className="flex items-center gap-4">
+                <Shield className="w-6 h-6 text-black" />
                 <div>
-                  <p className="font-medium text-foreground">
+                  <p className="font-black uppercase text-foreground">
                     AES-256-GCM Encryption
                   </p>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-sm font-bold text-foreground">
                     All sensitive data encrypted at rest
                   </p>
                 </div>
               </div>
-              <Badge className="bg-green-500/10 text-green-600">Active</Badge>
+              <Badge className="bg-green-500 border-neo text-white font-black uppercase rounded-none px-3">Active</Badge>
             </div>
 
             {/* TLS */}
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <Lock className="w-5 h-5 text-muted-foreground" />
+              <div className="flex items-center gap-4">
+                <Lock className="w-6 h-6 text-black" />
                 <div>
-                  <p className="font-medium text-foreground">
+                  <p className="font-black uppercase text-foreground">
                     TLS 1.3 Transport Security
                   </p>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-sm font-bold text-foreground">
                     All network traffic encrypted in transit
                   </p>
                 </div>
               </div>
-              <Badge className="bg-green-500/10 text-green-600">Active</Badge>
+              <Badge className="bg-green-500 border-neo text-white font-black uppercase rounded-none px-3">Active</Badge>
             </div>
           </CardContent>
         </Card>
 
         {/* ── Actions ── */}
-        <div className="flex flex-col sm:flex-row gap-4">
+        <div className="flex flex-col sm:flex-row gap-4 mb-6">
           <Button
             onClick={handleSaveChanges}
             disabled={saving}
-            className={`flex-1 ${
+            className={`flex-1 h-12 border-neo font-black uppercase transition-all ${
               saveSuccess
-                ? "bg-green-600 hover:bg-green-600"
-                : "bg-primary hover:bg-primary/90"
-            } text-white`}
+                ? "bg-green-500 text-white"
+                : "bg-primary text-white hover:bg-primary/90 hover:-translate-y-1 hover:neo-shadow-sm"
+            }`}
           >
             {saving ? (
               <span className="flex items-center gap-2">
@@ -638,7 +582,7 @@ export default function ProfilePage() {
           <Button
             variant="outline"
             onClick={handleDeleteAccount}
-            className="flex-1 border-destructive text-destructive hover:bg-destructive/10"
+            className="flex-1 h-12 border-neo bg-white text-red-600 font-black uppercase hover:bg-red-500 hover:text-white hover:-translate-y-1 hover:neo-shadow-sm transition-all"
           >
             <Trash2 className="w-4 h-4 mr-2" />
             Delete Account
@@ -646,7 +590,7 @@ export default function ProfilePage() {
         </div>
 
         {/* DPDP Act notice */}
-        <p className="text-xs text-muted-foreground text-center mt-6 max-w-lg mx-auto">
+        <p className="text-xs font-bold text-foreground text-center max-w-lg mx-auto border-t-2 border-black pt-4">
           Under the Digital Personal Data Protection Act 2023, you have the
           right to access, correct, and request erasure of your personal data.
           Contact your institution&apos;s SPOC or Eternia support to exercise

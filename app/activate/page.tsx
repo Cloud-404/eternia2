@@ -11,9 +11,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { ArrowLeft, AlertCircle, Eye, EyeOff, UserPlus } from "lucide-react";
-import { signUp } from "@/lib/auth";
-import { generateDeviceFingerprint } from "@/lib/device";
+import { ArrowLeft, Eye, EyeOff, UserPlus } from "lucide-react";
 
 export default function ActivateAccountPage() {
   const router = useRouter();
@@ -25,49 +23,12 @@ export default function ActivateAccountPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const passwordsMatch = password === confirmPassword && password.length >= 6;
-  const isFormValid = username.trim().length >= 3 && passwordsMatch;
+  const isFormValid = username.trim().length > 0 && password.length > 0;
 
-  const handleSubmit = async () => {
+  const handleSubmit = () => {
     if (!isFormValid) return;
-
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      // Retrieve the institution saved during the code-entry step
-      const raw = sessionStorage.getItem("eternia_institution");
-      if (!raw) {
-        // Institution missing — restart onboarding
-        router.push("/");
-        return;
-      }
-
-      const institution = JSON.parse(raw) as { id: string; name: string };
-
-      const deviceFingerprint = generateDeviceFingerprint();
-
-      const { error: signUpError } = await signUp({
-        username: username.trim(),
-        password,
-        institutionId: institution.id,
-        deviceFingerprint,
-      });
-
-      if (signUpError) {
-        setError(signUpError);
-        return;
-      }
-
-      // Clean up — institution no longer needed after successful signup
-      sessionStorage.removeItem("eternia_institution");
-
-      router.push("/login");
-    } catch {
-      setError("Something went wrong. Please try again.");
-    } finally {
-      setIsLoading(false);
-    }
+    // Auth bypassed — go straight to login
+    router.push("/login");
   };
 
   return (
@@ -106,15 +67,7 @@ export default function ActivateAccountPage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-5">
-          {/* Global error banner */}
-          {error && (
-            <div className="flex items-start gap-2 rounded-lg bg-destructive/10 border border-destructive/20 p-3 text-destructive">
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-              <p className="text-sm">{error}</p>
-            </div>
-          )}
 
-          {/* Set Username */}
           <div className="space-y-2">
             <label
               htmlFor="username"

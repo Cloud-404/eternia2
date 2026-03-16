@@ -26,12 +26,12 @@ export function TherapistCard({
   onBook,
 }: TherapistCardProps) {
   return (
-    <Card className="border-border/50 hover:shadow-lg hover:border-primary/30 transition-all duration-300">
+    <Card className="border-neo bg-white rounded-none neo-shadow hover:neo-shadow-sm hover:-translate-y-1 transition-all duration-300">
       <CardContent className="p-6">
         <div className="flex flex-col sm:flex-row gap-4">
           {/* Avatar */}
-          <Avatar className="w-20 h-20 border-2 border-primary/20">
-            <AvatarFallback className="bg-primary/10 text-primary text-xl font-semibold">
+          <Avatar className="w-20 h-20 border-neo rounded-none">
+            <AvatarFallback className="bg-primary text-white text-xl font-black uppercase rounded-none">
               {initials}
             </AvatarFallback>
           </Avatar>
@@ -39,29 +39,28 @@ export function TherapistCard({
           {/* Info */}
           <div className="flex-1 space-y-3">
             <div>
-              <h3 className="text-lg font-semibold text-foreground">{name}</h3>
-              <p className="text-sm text-primary font-medium">{specialization}</p>
+              <h3 className="text-lg font-black uppercase text-foreground">{name}</h3>
+              <p className="text-sm font-bold uppercase text-foreground border-t-2 border-black pt-1 mt-1">{specialization}</p>
             </div>
 
             <div className="flex flex-wrap gap-2">
-              <Badge variant="secondary" className="bg-secondary text-secondary-foreground">
+              <Badge variant="secondary" className="border-neo bg-secondary text-black font-black uppercase rounded-none">
                 {experience}
               </Badge>
-              <Badge variant="secondary" className="bg-secondary text-secondary-foreground flex items-center gap-1">
-                <Star className="w-3 h-3 fill-current" />
+              <Badge variant="secondary" className="border-neo bg-secondary text-black font-black uppercase flex items-center gap-1 rounded-none">
+                <Star className="w-3 h-3 fill-black text-black" />
                 {rating}
               </Badge>
             </div>
 
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <div className="flex items-center gap-2 text-sm font-black uppercase text-foreground">
               <Clock className="w-4 h-4" />
               <span>{availability}</span>
             </div>
           </div>
 
-          {/* Book Button */}
           <div className="flex sm:flex-col justify-end gap-2">
-            <Button onClick={onBook} className="bg-primary hover:bg-primary/90 text-primary-foreground">
+            <Button onClick={onBook} className="border-neo bg-primary text-white font-black uppercase hover:-translate-y-1 hover:neo-shadow-sm transition-all h-10 px-4">
               <Calendar className="w-4 h-4 mr-2" />
               Book Now
             </Button>

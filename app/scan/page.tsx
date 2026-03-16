@@ -26,11 +26,11 @@ export default function ScanPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-gradient-to-br from-secondary via-background to-muted">
+    <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-background">
       {/* Back button */}
       <Button
-        variant="ghost"
-        className="absolute top-4 left-4 text-muted-foreground hover:text-foreground"
+        variant="outline"
+        className="absolute top-4 left-4 bg-white text-black border-neo neo-shadow-sm"
         onClick={() => router.push("/")}
       >
         <ArrowLeft className="w-4 h-4 mr-2" />
@@ -38,39 +38,38 @@ export default function ScanPage() {
       </Button>
 
       {/* Logo */}
-      <div className="mb-8 text-center">
-        <h1 className="text-4xl md:text-5xl font-bold text-primary tracking-tight">
+      <div className="mb-8 text-center px-6 py-4 bg-white border-neo neo-shadow inline-block">
+        <h1 className="text-4xl md:text-5xl font-black text-primary uppercase tracking-tighter">
           Eternia
         </h1>
-        <p className="text-muted-foreground mt-2 text-sm md:text-base">
+        <p className="text-foreground mt-2 font-bold text-sm md:text-base border-t-2 border-black pt-2">
           Verify your identity
         </p>
       </div>
 
-      <Card className="w-full max-w-md shadow-xl border-border/50 backdrop-blur-sm bg-card/90">
-        <CardHeader className="text-center pb-4">
-          <CardTitle className="text-2xl text-foreground">Scan Now</CardTitle>
-          <CardDescription className="text-muted-foreground">
+      <Card className="w-full max-w-md bg-white">
+        <CardHeader className="text-center pb-4 border-b-2 border-black">
+          <CardTitle className="text-3xl font-black uppercase text-foreground">Scan Now</CardTitle>
+          <CardDescription className="text-foreground font-semibold mt-2">
             Point your camera at the QR code provided by your institution
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           {/* QR Scanner Window */}
-          <div className="aspect-square rounded-xl border-2 border-dashed border-primary/50 flex items-center justify-center bg-muted/30 relative overflow-hidden">
+          <div className="aspect-square rounded-none border-neo flex items-center justify-center bg-secondary relative overflow-hidden neo-shadow-sm">
             {isScanning ? (
               <div className="text-center space-y-4">
                 {/* Scanning animation */}
                 <div className="relative w-32 h-32">
-                  <div className="absolute inset-0 border-4 border-primary rounded-lg" />
-                  {/* Replaced <style jsx> keyframe with Tailwind animate-bounce */}
-                  <div className="absolute top-0 left-0 right-0 h-1 bg-primary animate-bounce" />
+                  <div className="absolute inset-0 border-4 border-black" />
+                  <div className="absolute top-0 left-0 right-0 h-2 bg-primary animate-bounce border-y-2 border-black" />
                 </div>
-                <p className="text-primary font-medium">Scanning...</p>
+                <p className="text-black font-black uppercase bg-white border-neo px-4 py-1 mt-4 inline-block">Scanning...</p>
               </div>
             ) : (
               <div className="text-center space-y-4 p-8">
-                <QrCode className="w-24 h-24 text-muted-foreground mx-auto" />
-                <p className="text-muted-foreground text-sm">
+                <QrCode className="w-24 h-24 text-black mx-auto" />
+                <p className="text-black font-bold bg-white border-neo px-4 py-1 inline-block">
                   QR Scanning Window
                 </p>
               </div>
@@ -80,11 +79,11 @@ export default function ScanPage() {
           <Button
             onClick={handleScan}
             disabled={isScanning}
-            className="w-full h-12 text-lg font-medium bg-primary hover:bg-primary/90 text-primary-foreground transition-all duration-300"
+            className="w-full h-12 text-lg font-black uppercase bg-primary text-white border-neo neo-shadow hover:-translate-y-1 hover:neo-shadow-sm transition-all"
           >
             {isScanning ? (
               <span className="flex items-center gap-2">
-                <span className="w-5 h-5 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin" />
+                <span className="w-5 h-5 border-4 border-black border-t-white rounded-full animate-spin" />
                 Scanning...
               </span>
             ) : (
@@ -93,14 +92,16 @@ export default function ScanPage() {
           </Button>
 
           {/* Disclaimer */}
-          <div className="bg-muted/50 rounded-lg p-4 border border-border">
+          <div className="bg-white border-neo neo-shadow-sm p-4">
             <div className="flex items-start gap-3">
-              <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
+              <div className="bg-secondary border-neo p-1 shrink-0 mt-0.5">
+                <AlertTriangle className="w-5 h-5 text-black" />
+              </div>
               <div className="space-y-1">
-                <p className="text-sm font-medium text-foreground">
+                <p className="text-sm font-black uppercase text-foreground">
                   Disclaimer
                 </p>
-                <p className="text-xs text-muted-foreground leading-relaxed">
+                <p className="text-xs font-bold text-foreground leading-relaxed border-t-2 border-black pt-2">
                   By scanning this QR code, you confirm that you are a
                   registered student of the partnering institution. Your
                   identity will remain anonymous within the Eternia platform.

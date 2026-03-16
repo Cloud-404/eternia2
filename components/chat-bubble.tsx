@@ -11,19 +11,19 @@ export function ChatBubble({ message, sender, time, isOwn }: ChatBubbleProps) {
   return (
     <div className={cn("flex flex-col max-w-[80%]", isOwn ? "ml-auto items-end" : "mr-auto items-start")}>
       {!isOwn && (
-        <span className="text-xs text-primary font-medium mb-1 px-1">{sender}</span>
+        <span className="text-[10px] text-foreground font-black uppercase border-2 border-black bg-white px-2 py-0.5 mb-1 inline-block -rotate-1 origin-bottom-left z-10">{sender}</span>
       )}
       <div
         className={cn(
-          "rounded-2xl px-4 py-3 break-words",
+          "px-4 py-3 break-words border-neo neo-shadow-sm",
           isOwn
-            ? "bg-primary text-primary-foreground rounded-br-sm"
-            : "bg-secondary text-secondary-foreground rounded-bl-sm"
+            ? "bg-primary text-white"
+            : "bg-white text-black"
         )}
       >
-        <p className="text-sm leading-relaxed">{message}</p>
+        <p className="text-sm font-bold leading-relaxed">{message}</p>
       </div>
-      <span className="text-xs text-muted-foreground mt-1 px-1">{time}</span>
+      <span className="text-[10px] font-black uppercase text-foreground mt-1 px-1">{time}</span>
     </div>
   )
 }

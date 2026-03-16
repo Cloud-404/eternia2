@@ -11,8 +11,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { ArrowLeft, Eye, EyeOff, LogIn, AlertCircle } from "lucide-react";
-import { signIn } from "@/lib/auth";
+import { ArrowLeft, Eye, EyeOff, LogIn } from "lucide-react";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -22,28 +21,12 @@ export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const isFormValid = username.trim().length >= 3 && password.length >= 6;
+  const isFormValid = username.trim().length > 0 && password.length > 0;
 
-  const handleLogin = async () => {
+  const handleLogin = () => {
     if (!isFormValid) return;
-
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      const { error: authError } = await signIn(username.trim(), password);
-
-      if (authError) {
-        setError(authError);
-        return;
-      }
-
-      router.push("/dashboard");
-    } catch {
-      setError("Something went wrong. Please try again.");
-    } finally {
-      setIsLoading(false);
-    }
+    // Auth bypassed — go straight to dashboard
+    router.push("/dashboard");
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -53,11 +36,11 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-gradient-to-br from-secondary via-background to-muted">
+    <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-background">
       {/* Back button */}
       <Button
-        variant="ghost"
-        className="absolute top-4 left-4 text-muted-foreground hover:text-foreground"
+        variant="outline"
+        className="absolute top-4 left-4 bg-white text-black border-neo neo-shadow-sm"
         onClick={() => router.push("/")}
         disabled={isLoading}
       >
@@ -66,35 +49,28 @@ export default function LoginPage() {
       </Button>
 
       {/* Logo */}
-      <div className="mb-8 text-center">
-        <h1 className="text-4xl md:text-5xl font-bold text-primary tracking-tight">
+      <div className="mb-8 text-center px-6 py-4 bg-white border-neo neo-shadow inline-block">
+        <h1 className="text-4xl md:text-5xl font-black text-primary uppercase tracking-tighter">
           Eternia
         </h1>
-        <p className="text-muted-foreground mt-2 text-sm md:text-base">
+        <p className="text-foreground mt-2 font-bold text-sm md:text-base border-t-2 border-black pt-2">
           Welcome back to your safe space
         </p>
       </div>
 
-      <Card className="w-full max-w-md shadow-xl border-border/50 backdrop-blur-sm bg-card/90">
-        <CardHeader className="text-center pb-4">
-          <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
-            <LogIn className="w-8 h-8 text-primary" />
+      <Card className="w-full max-w-md bg-white">
+        <CardHeader className="text-center pb-4 border-b-2 border-black mb-4">
+          <div className="w-16 h-16 bg-primary border-neo neo-shadow rounded-none flex items-center justify-center mx-auto mb-4">
+            <LogIn className="w-8 h-8 text-white" />
           </div>
-          <CardTitle className="text-2xl text-foreground">Login</CardTitle>
-          <CardDescription className="text-muted-foreground">
+          <CardTitle className="text-3xl font-black uppercase text-foreground">Login</CardTitle>
+          <CardDescription className="text-foreground font-semibold mt-2 border-t-2 border-black pt-2 inline-block mx-auto">
             Enter your credentials to continue
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-5">
           {/* Error banner */}
-          {error && (
-            <div className="flex items-center gap-2 rounded-lg bg-destructive/10 border border-destructive/20 px-4 py-3 text-destructive">
-              <AlertCircle className="w-4 h-4 shrink-0" />
-              <p className="text-sm">{error}</p>
-            </div>
-          )}
-
-          {/* Enter Username */}
+{/* Enter Username */}
           <div className="space-y-2">
             <label
               htmlFor="username"
@@ -160,7 +136,7 @@ export default function LoginPage() {
           <Button
             onClick={handleLogin}
             disabled={!isFormValid || isLoading}
-            className="w-full h-12 text-lg font-medium bg-primary hover:bg-primary/90 text-primary-foreground transition-all duration-300"
+            className="w-full h-12 text-lg font-black uppercase bg-primary text-white border-neo neo-shadow hover:-translate-y-1 hover:neo-shadow-sm transition-all"
           >
             {isLoading ? (
               <span className="flex items-center gap-2">
@@ -174,16 +150,16 @@ export default function LoginPage() {
 
           <div className="relative">
             <div className="absolute inset-0 flex items-center">
-              <span className="w-full border-t border-border" />
+              <span className="w-full border-t-2 border-black" />
             </div>
-            <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-card px-2 text-muted-foreground">Or</span>
+            <div className="relative flex justify-center text-xs uppercase font-bold">
+              <span className="bg-white px-2 text-foreground border-neo">Or</span>
             </div>
           </div>
 
           <Button
             variant="outline"
-            className="w-full h-12 border-border hover:bg-secondary/50 text-foreground"
+            className="w-full h-12 bg-secondary text-black font-bold uppercase border-neo neo-shadow-sm hover:neo-shadow-none"
             onClick={() => router.push("/")}
             disabled={isLoading}
           >
@@ -193,9 +169,11 @@ export default function LoginPage() {
       </Card>
 
       {/* Footer */}
-      <p className="mt-8 text-xs text-muted-foreground text-center max-w-sm">
-        Your privacy is sacred. All conversations are anonymous and encrypted.
-      </p>
+      <div className="mt-8 px-4 py-2 bg-white border-neo neo-shadow">
+        <p className="text-sm font-bold text-foreground text-center max-w-sm">
+          Your privacy is sacred. All conversations are anonymous and encrypted.
+        </p>
+      </div>
     </div>
   );
 }

@@ -327,7 +327,7 @@ export default function BlackboxPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0f172a] text-white">
+    <div className="min-h-screen bg-background">
       <Navbar />
 
       <main className="container mx-auto px-4 py-8">
@@ -335,30 +335,30 @@ export default function BlackboxPage() {
         <div className="mb-8 flex items-center gap-4">
           <Link href="/dashboard">
             <Button
-              variant="ghost"
+              variant="outline"
               size="icon"
-              className="text-white/70 hover:text-white hover:bg-white/10"
+              className="bg-white text-black border-neo neo-shadow-sm hover:-translate-y-1 hover:neo-shadow"
             >
               <ArrowLeft className="h-5 w-5" />
             </Button>
           </Link>
-          <div>
-            <div className="inline-flex items-center gap-2 bg-teal-500/20 text-teal-400 px-3 py-1 rounded-full text-sm font-medium mb-2">
+          <div className="bg-white border-neo neo-shadow p-4 inline-block">
+            <div className="inline-flex items-center gap-2 bg-secondary text-black px-3 py-1 text-sm font-black uppercase mb-2 border-neo neo-shadow-sm">
               <Shield className="w-4 h-4" />
               100% Anonymous
             </div>
-            <h1 className="text-3xl md:text-4xl font-bold">
+            <h1 className="text-3xl md:text-4xl font-black uppercase text-black">
               The Blackbox Portal
             </h1>
-            <p className="text-white/60 mt-1">
+            <p className="text-black font-bold mt-1 border-t-2 border-black pt-2">
               Your gateway to anonymous therapy. No name, no face.
             </p>
           </div>
         </div>
 
         {/* Main Orb Area */}
-        <div className="relative mx-auto max-w-2xl">
-          <div className="relative aspect-square max-h-[500px] rounded-3xl overflow-hidden bg-gradient-to-b from-slate-900 to-slate-950 border border-white/10">
+        <div className="relative mx-auto max-w-2xl mt-8">
+          <div className="relative aspect-square max-h-[500px] border-neo neo-shadow bg-black overflow-hidden flex items-center justify-center">
             <canvas
               ref={canvasRef}
               className="absolute inset-0 w-full h-full"
@@ -476,7 +476,7 @@ export default function BlackboxPage() {
             ) : connectionState === "idle" ? (
               <Button
                 size="lg"
-                className="rounded-full px-8 bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white"
+                className="px-8 bg-primary text-white font-black uppercase border-neo neo-shadow hover:-translate-y-1 hover:neo-shadow-sm"
                 onClick={handleConnect}
               >
                 Begin Anonymous Connection
@@ -485,7 +485,7 @@ export default function BlackboxPage() {
               <Button
                 variant="outline"
                 size="lg"
-                className="rounded-full px-8 bg-white/10 border-white/20 text-white hover:bg-white/20"
+                className="px-8 bg-white text-black font-black uppercase border-neo neo-shadow hover:-translate-y-1 hover:neo-shadow-sm"
                 onClick={handleDisconnect}
               >
                 Cancel
@@ -494,13 +494,13 @@ export default function BlackboxPage() {
           </div>
 
           {/* Info text */}
-          <div className="mt-8 text-center">
-            <p className="text-white/40 text-sm max-w-md mx-auto">
+          <div className="mt-8 text-center bg-white border-neo neo-shadow p-6 max-w-md mx-auto">
+            <p className="text-black font-bold text-sm">
               Connect with another anonymous soul for real-time voice support.
               Your identity remains completely hidden throughout the session.
             </p>
             {isJoined && (
-              <p className="text-teal-400/50 text-xs mt-2">
+              <p className="text-primary font-black uppercase text-xs mt-4 border-t-2 border-black pt-2">
                 Voice channel active - Powered by Agora
               </p>
             )}
